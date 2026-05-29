@@ -1,5 +1,16 @@
 <?php
-header('Access-Control-Allow-Origin: *');
+$allowedOrigins = [
+  'https://word-flow.store',
+  'https://www.word-flow.store',
+  'http://localhost:3000',
+  'http://127.0.0.1:3000'
+];
+$origin = $_SERVER['HTTP_ORIGIN'] ?? '';
+$allowOrigin = in_array($origin, $allowedOrigins, true)
+  ? $origin
+  : 'https://word-flow.store';
+
+header('Access-Control-Allow-Origin: ' . $allowOrigin);
 header('Access-Control-Allow-Methods: GET, POST, OPTIONS');
 header('Access-Control-Allow-Headers: Content-Type, Authorization, X-Requested-With');
 header('Vary: Origin');
@@ -18,14 +29,26 @@ $payload = [
 ];
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-  $raw = file_get_contents('php://input');
-  $input = json_decode($raw ?: '{}', true);
+  $contentType = $_SERVER['CONTENT_TYPE'] ?? '';
+  $email = '';
 
-  if (!is_array($input)) {
-    $input = [];
+  if (stripos($contentType, 'application/json') !== false) {
+    $raw = file_get_contents('php://input');
+    $input = json_decode($raw ?: '{}', true);
+    $rawEmail = is_array($input) ? ($input['email'] ?? '') : '';
+    $email = trim((string) $rawEmail);
+  } else {
+    $email = trim((string) ($_POST['email'] ?? ''));
   }
 
-  $email = trim((string) ($input['email'] ?? $_POST['email'] ?? ''));
+  if (strlen($email) > 254) {
+    http_response_code(400);
+    echo json_encode([
+      'ok' => false,
+      'error' => 'invalid_email'
+    ], JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT);
+    exit;
+  }
 
   if (!filter_var($email, FILTER_VALIDATE_EMAIL)) {
     http_response_code(400);
