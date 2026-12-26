@@ -31,8 +31,7 @@ class TranscriptionService {
             throw TranscriptionError.missingAPIKey
         }
         
-        let provider = UserDefaults.standard.string(forKey: "transcriptionProvider") ?? "Groq"
-        let model = (provider == "GroqTurbo") ? "whisper-large-v3-turbo" : "whisper-large-v3"
+        let model = UserDefaults.standard.string(forKey: "transcriptionModel") ?? "whisper-large-v3-turbo"
         let rawLanguage = UserDefaults.standard.string(forKey: "appLanguage") ?? "EN"
         let normalizedLanguage = rawLanguage.uppercased()
         let whisperLanguage: String? = {
@@ -74,7 +73,7 @@ class TranscriptionService {
         
         body.append("--\(boundary)--\r\n".data(using: .utf8)!)
         request.httpBody = body
-        LogManager.shared.log("🎙️ Transcription request: provider=\(provider), model=\(model), appLanguage raw=\(rawLanguage), normalized=\(normalizedLanguage), whisperLanguage=\(whisperLanguage ?? "auto")")
+        LogManager.shared.log("🎙️ Transcription request: model=\(model), appLanguage raw=\(rawLanguage), normalized=\(normalizedLanguage), whisperLanguage=\(whisperLanguage ?? "auto")")
         
         let (data, response) = try await URLSession.shared.data(for: request)
         

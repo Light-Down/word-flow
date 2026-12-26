@@ -29,7 +29,7 @@ class TextCorrectionService {
             return text
         }
         
-        let provider = UserDefaults.standard.string(forKey: "correctionProvider") ?? "Groq"
+        let selectedModel = UserDefaults.standard.string(forKey: "textCorrectionModel") ?? "meta-llama/llama-4-scout-17b-16e-instruct"
         
         // Sprache und Profil abrufen
         let rawLanguage = UserDefaults.standard.string(forKey: "appLanguage") ?? "EN"
@@ -54,7 +54,7 @@ class TextCorrectionService {
         
         let profileName = PromptManager.shared.getSelectedProfile()?.name ?? "?"
         LogManager.shared.log("🗣️ Input Text: \(text)")
-        LogManager.shared.log("🤖 Verwende Profil: \(profileName) (appLanguage raw=\(rawLanguage), normalized=\(language))")
+        LogManager.shared.log("🤖 Verwende Profil: \(profileName), Modell: \(selectedModel) (appLanguage raw=\(rawLanguage), normalized=\(language))")
         LogManager.shared.log("🧠 System Prompt (\(language), \(systemMessageContent.count) chars): \(systemMessageContent)")
         
         // --- 2. Call API (Groq) ---
@@ -62,21 +62,8 @@ class TextCorrectionService {
             throw CorrectionError.missingAPIKey
         }
         
-        // Select model based on provider
-        var groqModel = provider 
-        
-        switch provider {
-        case "Groq":
-            groqModel = "llama-3.3-70b-versatile"
-        case "GroqScout":
-            groqModel = "meta-llama/llama-4-scout-17b-16e-instruct"
-        case "GroqMaverick":
-            groqModel = "meta-llama/llama-4-maverick-17b-128e-instruct"
-        default:
-            break
-        }
-        
-        let finalModel = groqModel.isEmpty ? "llama-3.3-70b-versatile" : groqModel
+        // Model is now read directly from Settings (textCorrectionModel UserDefault)
+        let finalModel = selectedModel
         
         var request = URLRequest(url: URL(string: apiEndpoint)!)
         request.httpMethod = "POST"
@@ -99,7 +86,7 @@ class TextCorrectionService {
         request.httpBody = try JSONSerialization.data(withJSONObject: body)
         
         LogManager.shared.log("📡 Calling API with model: \(finalModel)")
-        LogManager.shared.log("📦 Request Meta: provider=\(provider), profile=\(profileName), appLanguage=\(language), inputChars=\(text.count)")
+        LogManager.shared.log("📦 Request Meta: model=\(finalModel), profile=\(profileName), appLanguage=\(language), inputChars=\(text.count)")
         if let bodyData = request.httpBody,
            let bodyString = String(data: bodyData, encoding: .utf8) {
             LogManager.shared.log("📨 Groq request body: \(bodyString)")

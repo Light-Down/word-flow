@@ -247,8 +247,8 @@ struct WelcomeOnboardingSheet: View {
                         restartStep
                     case .hotkey:
                         hotkeyStep
-                    case .lockMode:
-                        lockModeStep
+                    case .profiles:
+                        profilesStep
                     case .done:
                         doneStep
                     }
@@ -532,7 +532,7 @@ struct WelcomeOnboardingSheet: View {
 
                 onboardingStep(number: "01", title: appLanguage == "EN" ? "Connect your API key" : "API Key verbinden", detail: appLanguage == "EN" ? "Paste your Groq API key and validate it instantly." : "Fuege deinen Groq API Key ein und pruefe ihn sofort.")
                 onboardingStep(number: "02", title: appLanguage == "EN" ? "Grant permissions" : "Berechtigungen geben", detail: appLanguage == "EN" ? "Enable Accessibility and Microphone access." : "Aktiviere Bedienungshilfen und Mikrofonzugriff.")
-                onboardingStep(number: "03", title: appLanguage == "EN" ? "Test your hotkey" : "Hotkey testen", detail: appLanguage == "EN" ? "Try recording and see your text appear live." : "Teste die Aufnahme und sieh deinen Text live erscheinen.")
+                onboardingStep(number: "03", title: appLanguage == "EN" ? "Test hotkey & profiles" : "Hotkey & Profile testen", detail: appLanguage == "EN" ? "Try recording and learn how to switch profiles on the fly." : "Teste die Aufnahme und lerne, wie du Profile im Flug wechselst.")
             }
             .padding(16)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -851,8 +851,8 @@ struct WelcomeOnboardingSheet: View {
                 .fontWeight(.bold)
 
             Text(appLanguage == "EN"
-                 ? "Hold the hotkey to record, release to transcribe and paste."
-                 : "Halte den Hotkey zum Aufnehmen, lass los zum Transkribieren und Einfuegen.")
+                 ? "Press the hotkey once to start recording. Speak freely, then press it again to stop and paste."
+                 : "Druecke den Hotkey einmal, um die Aufnahme zu starten. Sprich frei und druecke ihn erneut, um zu stoppen und einzufuegen.")
                 .foregroundColor(.secondary)
 
             // Hotkey Configuration Container
@@ -1023,8 +1023,8 @@ struct WelcomeOnboardingSheet: View {
                 hasTested: $hasTestedHotkey,
                 title: appLanguage == "EN" ? "Test Your Hotkey" : "Teste deinen Hotkey",
                 hint: appLanguage == "EN"
-                    ? "Click the text field below, then hold your hotkey and speak. Release to see your text appear."
-                    : "Klicke ins Textfeld, halte deinen Hotkey und sprich. Lass los, um deinen Text zu sehen.",
+                    ? "Click the text field below, press your hotkey once and speak. Press it again to see your text appear."
+                    : "Klicke ins Textfeld, druecke deinen Hotkey einmal und sprich. Druecke ihn erneut, um deinen Text zu sehen.",
                 successMessage: appLanguage == "EN" ? "Hotkey works! You can continue." : "Hotkey funktioniert! Du kannst weitermachen."
             )
         }
@@ -1144,91 +1144,100 @@ struct WelcomeOnboardingSheet: View {
         )
     }
 
-    // MARK: - Lock Mode Step
+    // MARK: - Profiles Step
 
-    private var lockModeStep: some View {
+    private var profilesStep: some View {
         VStack(alignment: .leading, spacing: 16) {
-            Text(appLanguage == "EN" ? "Step 6: Lock Mode" : "Schritt 6: Lock-Modus")
+            Text(appLanguage == "EN" ? "Step 6: Profiles" : "Schritt 6: Profile")
                 .font(.title2)
                 .fontWeight(.bold)
 
             Text(appLanguage == "EN"
-                 ? "You don't always have to hold the key. Lock recording to speak hands-free."
-                 : "Du musst die Taste nicht immer halten. Sperre die Aufnahme, um freihaendig zu sprechen.")
+                 ? "Wordflow uses profiles to style your text. Switch profiles on the fly while recording."
+                 : "Wordflow nutzt Profile, um deinen Text zu stylen. Wechsle Profile im Flug waehrend der Aufnahme.")
                 .foregroundColor(.secondary)
 
-            // Key combo visual
+            // Profile overview card
             VStack(alignment: .leading, spacing: 14) {
-                Text(appLanguage == "EN" ? "Hands-free Speech" : "Handfreie Eingabe")
+                Text(appLanguage == "EN" ? "How Profile Switching Works" : "So funktioniert der Profilwechsel")
                     .font(.system(size: 16, weight: .semibold, design: .serif))
                     .foregroundColor(.primary)
-                
-                Text(appLanguage == "EN" 
-                     ? "Hold your hotkey and tap Space to lock the microphone. Speak freely without holding any keys. Tap your hotkey again to finish." 
-                     : "Halte deinen Hotkey und tippe die Leertaste, um die Aufnahme zu sperren. Sprich vollkommen freihaendig. Druecke deinen Hotkey danach einfach nochmal, um zu beenden.")
+
+                Text(appLanguage == "EN"
+                     ? "When you start recording, Smart Casual is always active. While holding the Fn key during recording, press a modifier to switch:"
+                     : "Wenn du die Aufnahme startest, ist immer Smart Casual aktiv. Halte waehrend der Aufnahme die Fn-Taste und druecke einen Modifier zum Wechseln:")
                     .font(.system(size: 13))
                     .foregroundColor(.secondary)
                     .lineSpacing(4)
-                
-                HStack(spacing: 12) {
-                    keycap(
-                        symbol: nil,
-                        systemImage: nil,
-                        label: appLanguage == "EN" ? "Hotkey" : "Hotkey",
-                        highlighted: true,
-                        width: 96,
-                        height: 44
-                    )
-                    
-                    Text("+")
-                        .font(.system(size: 18, weight: .medium))
-                        .foregroundColor(.secondary)
-                        
-                    keycap(symbol: nil, label: "space", highlighted: true, width: 84, height: 44)
-                    
-                    Image(systemName: "arrow.right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.secondary)
-                        .padding(.horizontal, 4)
-                        
-                    Image(systemName: "lock.fill")
-                        .font(.system(size: 18))
-                        .foregroundColor(.primary)
 
-                    Text(appLanguage == "EN" ? "press again" : "erneut drücken")
-                        .font(.system(size: 11, weight: .semibold))
-                        .foregroundColor(.secondary)
-                        .padding(.horizontal, 8)
-                        .padding(.vertical, 5)
-                        .background(WordflowTheme.surface)
+                // Profile 1: Smart Casual (default)
+                HStack(spacing: 12) {
+                    Text("Smart Casual")
+                        .font(.system(size: 12, weight: .semibold, design: .serif))
+                        .foregroundColor(WordflowTheme.primary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(WordflowTheme.primary.opacity(0.08))
                         .clipShape(Capsule())
 
-                    keycap(
-                        symbol: nil,
-                        systemImage: nil,
-                        label: appLanguage == "EN" ? "Hotkey" : "Hotkey",
-                        highlighted: true,
-                        width: 96,
-                        height: 44
-                    )
+                    Text(appLanguage == "EN" ? "Default — active on every start" : "Standard — bei jedem Start aktiv")
+                        .font(.system(size: 13))
+                        .foregroundColor(.secondary)
+                }
+
+                // Profile 2: Email (Fn + Control)
+                HStack(spacing: 12) {
+                    HStack(spacing: 6) {
+                        keycap(symbol: nil, systemImage: "globe", label: "fn", highlighted: true, width: 44, height: 36)
+                        Text("+")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(.secondary)
+                        keycap(symbol: "⌃", label: "control", highlighted: true, width: 68, height: 36)
+                    }
 
                     Image(systemName: "arrow.right")
-                        .font(.system(size: 14, weight: .semibold))
-                        .foregroundColor(.secondary)
-
-                    Text(appLanguage == "EN" ? "Transcribe & Insert" : "Transkribieren & Einfügen")
                         .font(.system(size: 12, weight: .semibold))
                         .foregroundColor(.secondary)
+
+                    Text("Email")
+                        .font(.system(size: 12, weight: .semibold, design: .serif))
+                        .foregroundColor(WordflowTheme.profileEmail)
                         .padding(.horizontal, 10)
-                        .padding(.vertical, 7)
-                        .background(WordflowTheme.surface)
+                        .padding(.vertical, 6)
+                        .background(WordflowTheme.profileEmail.opacity(0.08))
                         .clipShape(Capsule())
-                        .overlay(
-                            Capsule()
-                                .stroke(WordflowTheme.primary.opacity(0.18), lineWidth: 1)
-                        )
+
+                    Text(appLanguage == "EN" ? "Ready-to-send emails" : "Versandfertige E-Mails")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
                 }
-                .padding(.top, 8)
+
+                // Profile 3: Tech (Fn + Command)
+                HStack(spacing: 12) {
+                    HStack(spacing: 6) {
+                        keycap(symbol: nil, systemImage: "globe", label: "fn", highlighted: true, width: 44, height: 36)
+                        Text("+")
+                            .font(.system(size: 14, weight: .medium))
+                            .foregroundColor(.secondary)
+                        keycap(symbol: "⌘", label: "command", highlighted: true, width: 74, height: 36)
+                    }
+
+                    Image(systemName: "arrow.right")
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.secondary)
+
+                    Text("Tech")
+                        .font(.system(size: 12, weight: .semibold, design: .serif))
+                        .foregroundColor(WordflowTheme.profileTech)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(WordflowTheme.profileTech.opacity(0.08))
+                        .clipShape(Capsule())
+
+                    Text(appLanguage == "EN" ? "Files, paths & terminal commands" : "Dateien, Pfade & Terminal-Befehle")
+                        .font(.system(size: 12))
+                        .foregroundColor(.secondary)
+                }
             }
             .padding(20)
             .frame(maxWidth: .infinity, alignment: .leading)
@@ -1239,11 +1248,11 @@ struct WelcomeOnboardingSheet: View {
             hotkeyLiveTestCard(
                 text: $lockModeTestFieldText,
                 hasTested: $hasTestedLockModeHotkey,
-                title: appLanguage == "EN" ? "Test Lock Mode" : "Teste den Lock-Modus",
+                title: appLanguage == "EN" ? "Try It Out" : "Probier es aus",
                 hint: appLanguage == "EN"
-                    ? "Try the same flow again: hold your hotkey, tap Space to lock, and dictate into this field."
-                    : "Teste den Ablauf direkt hier: Halte deinen Hotkey, tippe Leertaste zum Sperren und diktiere in dieses Feld.",
-                successMessage: appLanguage == "EN" ? "Lock mode input received." : "Lock-Modus Eingabe erkannt."
+                    ? "Start a recording, then hold Fn and press ⌃ or ⌘ to switch profiles. Dictate into this field to test."
+                    : "Starte eine Aufnahme, halte dann Fn und druecke ⌃ oder ⌘ um das Profil zu wechseln. Diktiere in dieses Feld zum Testen.",
+                successMessage: appLanguage == "EN" ? "Profile switching works!" : "Profilwechsel funktioniert!"
             )
         }
     }
@@ -1337,6 +1346,7 @@ struct WelcomeOnboardingSheet: View {
                 VStack(spacing: 0) {
                     doneProfileRow(
                         title: "Smart Casual",
+                        shortcut: appLanguage == "EN" ? "Default" : "Standard",
                         body: appLanguage == "EN"
                             ? "Keeps your natural vibe, removes stutters, and fixes punctuation. Great for everyday messages."
                             : "Behaelt deinen natuerlichen Vibe bei, entfernt Stotterer und korrigiert die Zeichensetzung. Perfekt fuer alltaegliche Nachrichten.",
@@ -1344,18 +1354,20 @@ struct WelcomeOnboardingSheet: View {
                     )
 
                     doneProfileRow(
-                        title: "Smart Business",
+                        title: "Email",
+                        shortcut: "Fn + ⌃",
                         body: appLanguage == "EN"
-                            ? "Turns spoken thoughts into clear, logical text suitable for business contexts."
-                            : "Verwandelt gesprochene Gedanken in klaren, logischen Text. Ideal fuer das Business-Umfeld.",
+                            ? "Turns your dictation into a ready-to-send email with greeting and sign-off."
+                            : "Verwandelt dein Diktat in eine versandfertige E-Mail mit Anrede und Grussformel.",
                         showDivider: true
                     )
 
                     doneProfileRow(
-                        title: "Professional",
+                        title: "Tech",
+                        shortcut: "Fn + ⌘",
                         body: appLanguage == "EN"
-                            ? "Produces highly polished, formal text perfect for professional emails and documents."
-                            : "Erzeugt sehr formellen, feingeschliffenen Text. Perfekt fuer professionelle E-Mails und Dokumente.",
+                            ? "Recognizes file names, paths, and terminal commands. Formats technical terms correctly."
+                            : "Erkennt Dateinamen, Pfade und Terminal-Befehle. Formatiert technische Begriffe korrekt.",
                         showDivider: false
                     )
                 }
@@ -1469,16 +1481,23 @@ struct WelcomeOnboardingSheet: View {
         }
     }
 
-    private func doneProfileRow(title: String, body: String, showDivider: Bool) -> some View {
+    private func doneProfileRow(title: String, shortcut: String, body: String, showDivider: Bool) -> some View {
         VStack(spacing: 0) {
             HStack(alignment: .top, spacing: 12) {
-                Text(title)
-                    .font(.system(size: 12, weight: .semibold, design: .serif))
-                    .foregroundColor(WordflowTheme.primary)
-                    .padding(.horizontal, 10)
-                    .padding(.vertical, 6)
-                    .background(WordflowTheme.primary.opacity(0.08))
-                    .clipShape(Capsule())
+                VStack(spacing: 4) {
+                    Text(title)
+                        .font(.system(size: 12, weight: .semibold, design: .serif))
+                        .foregroundColor(WordflowTheme.primary)
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 6)
+                        .background(WordflowTheme.primary.opacity(0.08))
+                        .clipShape(Capsule())
+
+                    Text(shortcut)
+                        .font(.system(size: 10, weight: .medium, design: .monospaced))
+                        .foregroundColor(.secondary)
+                }
+                .frame(minWidth: 80)
 
                 Text(body)
                     .font(.system(size: 13))
@@ -1584,7 +1603,7 @@ struct WelcomeOnboardingSheet: View {
         }
 
         if let next = QuickSetupStep(rawValue: currentStep.rawValue + 1) {
-            if next == .lockMode {
+            if next == .profiles {
                 lockModeTestFieldText = ""
                 hasTestedLockModeHotkey = false
             }
@@ -1679,7 +1698,7 @@ struct WelcomeOnboardingSheet: View {
         case permissions = 3
         case restart = 4
         case hotkey = 5
-        case lockMode = 6
+        case profiles = 6
         case done = 7
 
         var index: Int { rawValue }
@@ -1993,7 +2012,7 @@ struct ProfileShortcutRow: View {
 struct SystemSettingsView: View {
     @AppStorage("appLanguage") private var appLanguage = "EN"
     @AppStorage("transcriptionModel") private var transcriptionModel = "whisper-large-v3-turbo"
-    @AppStorage("textCorrectionModel") private var textCorrectionModel = "llama-4-scout"
+    @AppStorage("textCorrectionModel") private var textCorrectionModel = "meta-llama/llama-4-scout-17b-16e-instruct"
     @AppStorage("logLevel") private var logLevel = "info"
     @AppStorage("groqAPIKey") private var apiKey = ""
     @EnvironmentObject var appState: AppState
@@ -2010,7 +2029,7 @@ struct SystemSettingsView: View {
             } header: { Text(appLanguage == "EN" ? "API Configuration" : "API Konfiguration") } footer: { Text(appLanguage == "EN" ? "We securely store your API keys locally on your Mac." : "API Keys werden nur lokal auf deinem Mac gespeichert.").font(.footnote).foregroundStyle(.secondary) }
             
             Section { HStack { Text(appLanguage == "EN" ? "Transcription" : "Transkription"); Spacer(); Picker("", selection: $transcriptionModel) { Text("Whisper Large V3 Turbo").tag("whisper-large-v3-turbo"); Text("Whisper Large V3").tag("whisper-large-v3") }.labelsHidden().pickerStyle(.menu).frame(width: 240) }
-                HStack { Text(appLanguage == "EN" ? "Text Correction" : "Textkorrektur"); Spacer(); Picker("", selection: $textCorrectionModel) { Text("Llama 3.1 (8B)").tag("llama-3.1-8b-instant"); Text("Llama 3.3 (70B)").tag("llama-3.3-70b-versatile"); Text("Llama 3.2 (3B)").tag("llama-3.2-3b-preview"); Text("Llama 4 Scout").tag("llama-4-scout"); Text("Mixtral (8x7b)").tag("mixtral-8x7b-32768") }.labelsHidden().pickerStyle(.menu).frame(width: 240) }
+                HStack { Text(appLanguage == "EN" ? "Text Correction" : "Textkorrektur"); Spacer(); Picker("", selection: $textCorrectionModel) { Text("Llama 4 Scout").tag("meta-llama/llama-4-scout-17b-16e-instruct"); Text("Llama 3.3 (70B)").tag("llama-3.3-70b-versatile"); Text("Llama 3.3 70B Fast").tag("llama-3.3-70b-specdec"); Text("Llama 3.1 (8B)").tag("llama-3.1-8b-instant") }.labelsHidden().pickerStyle(.menu).frame(width: 240) }
             } header: { Text(appLanguage == "EN" ? "AI Models" : "KI-Modelle") } footer: { Text(appLanguage == "EN" ? "Choose models that balance speed and accuracy." : "Wähle Modelle, Geschwindigkeit und Genauigkeit im Gleichgewicht halten.").font(.footnote).foregroundStyle(.secondary) }
             
             Section(appLanguage == "EN" ? "Permissions" : "Berechtigungen") { HStack { Text(appLanguage == "EN" ? "Accessibility Access" : "Bedienungshilfen-Zugriff"); Spacer()
